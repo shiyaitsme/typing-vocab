@@ -151,6 +151,9 @@
 
   <!-- PRACTICE -->
   <section style="padding:10px 32px 70px;max-width:1100px;margin:0 auto;width:100%;box-sizing:border-box;">
+    <!-- 오늘 복습 바로가기: 내용은 updateReviewCta()가 그린다. 복습이 이 앱에서 매일 가장 먼저
+         해야 할 일인데 예전엔 서랍 → 통계 → 격자까지 세 번을 눌러야 시작할 수 있었다. -->
+    <div id="reviewCta" style="display:none;margin-top:18px;"></div>
     <div aria-hidden="true" style="position:relative;height:clamp(64px,8vw,110px);overflow:hidden;">
       <div style="position:absolute;top:4px;left:0;white-space:nowrap;font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(40px,7vw,92px);line-height:1;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px rgba(var(--ink-rgb),.14);">PRACTICE</div>
     </div>
@@ -166,7 +169,8 @@
             </div>
             <div id="masteryDots" style="display:flex;gap:4px;margin-top:6px;"></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="speakBtn" data-i18n-title="speakTitle" title="발음 듣기" style="width:32px;height:32px;border:1.5px solid #0a0a0a;background:transparent;cursor:pointer;font-size:13px;border-radius:2px;color:#0a0a0a;">🔊</button>
             <button id="favoriteBtn" data-i18n-title="favTitle" title="즐겨찾기" style="width:32px;height:32px;border:1.5px solid #0a0a0a;background:transparent;cursor:pointer;font-size:14px;border-radius:2px;color:#0a0a0a;">★</button>
             <button id="notesBtn" data-i18n-title="notesTitle" title="노트" style="width:32px;height:32px;border:1.5px solid #0a0a0a;background:transparent;cursor:pointer;font-size:13px;border-radius:2px;color:#0a0a0a;">📝</button>
             <button id="editWordBtn" data-i18n-title="editWordTitle" title="단어 수정" style="width:32px;height:32px;border:1.5px solid #0a0a0a;background:transparent;cursor:pointer;font-size:13px;border-radius:2px;color:#0a0a0a;">✎</button>
@@ -188,6 +192,8 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;">
           <button id="prevBtn" class="arrow-btn" style="all:unset;cursor:pointer;border:1.5px dashed #0a0a0a;padding:11px 16px;font-weight:700;font-size:12px;letter-spacing:.04em;border-radius:2px;color:#0a0a0a;">&#9668;----</button>
+          <!-- 단어 추가 카드는 연습 카드·노트 패널 아래에 있어서 휴대폰에서는 한참 내려가야 한다. -->
+          <button id="jumpToAddWordBtn" data-i18n="jumpToAddWord" style="all:unset;cursor:pointer;padding:8px 10px;font-weight:700;font-size:11.5px;letter-spacing:.02em;color:rgba(10,10,10,.55);white-space:nowrap;">+ 단어 추가</button>
           <button id="skipBtn" class="arrow-btn" style="all:unset;cursor:pointer;border:1.5px dashed #0a0a0a;padding:11px 16px;font-weight:700;font-size:12px;letter-spacing:.04em;border-radius:2px;color:#0a0a0a;">----&#9658;</button>
         </div>
       </div>
@@ -270,6 +276,10 @@
         <label style="display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.03em;color:rgba(var(--ink-rgb),.65);cursor:pointer;border-top:1px solid rgba(var(--ink-rgb),.12);padding-top:10px;margin-top:2px;">
           <input type="checkbox" id="dictationToggle" style="accent-color:var(--accent);"><span data-i18n="dictationLabel">딕테이션 모드</span>
         </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.03em;color:rgba(var(--ink-rgb),.65);cursor:pointer;">
+          <input type="checkbox" id="listenToggle" style="accent-color:var(--accent);"><span data-i18n="listenLabel">듣기 모드 (듣고 받아쓰기)</span>
+        </label>
+        <div data-i18n="recallSrsHint" style="font-size:10.5px;line-height:1.55;color:rgba(var(--ink-rgb),.45);">둘 중 하나를 켜야 숙련도가 올라가요. 글자를 보고 따라 쓴 건 기억한 게 아니니까요.</div>
       </div>
     </div>
   </section>
@@ -734,6 +744,16 @@ md文件内容如下（或已上传）：
       mobileTipEn: '※ 영어 모드일 때는 영문 키보드로 입력해 주세요.',
       dictationLabel: '딕테이션 모드',
       correctNext: '정답! Enter로 다음',
+      correctCopyNext: '정답! (따라 쓰기라 숙련도는 그대로) Enter로 다음',
+      listenLabel: '듣기 모드 (듣고 받아쓰기)',
+      recallSrsHint: '둘 중 하나를 켜야 숙련도가 올라가요. 글자를 보고 따라 쓴 건 기억한 게 아니니까요.',
+      listenHint: '🔊 듣고 받아쓰기 · 다시 듣기는 🔊 버튼',
+      speakTitle: '발음 듣기', jumpToAddWord: '+ 단어 추가',
+      noVoice: '이 기기/브라우저에 {{lang}} 음성이 없어서 발음을 재생할 수 없어요.',
+      langNameKo: '한국어', langNameEn: '영어',
+      reviewCtaTitle: '오늘 복습할 단어 {{count}}개', reviewCtaMeta: '밀린 복습 {{overdue}} · 오늘 {{today}} · 딕테이션 모드로 진행',
+      reviewCtaStart: '복습 시작', reviewCtaNone: '✓ 오늘 복습할 단어가 없어요',
+      reviewCtaActive: '🔁 {{label}} · 남은 단어 {{count}}개', reviewCtaExit: '종료', dueLabel: '복습',
       drawerTabWords: '단어 목록', drawerTabNotebooks: '단어장', drawerTabStats: '통계',
       favOnlyLabel: '★ 즐겨찾기만', notesOnlyLabel: '📝 노트만', wrongOnlyLabel: '❌ 오답만',
       wordSearchPlaceholder: '단어, 뜻, 노트 검색...', newWordPlaceholder: '단어 (한국어/english)', newMeaningPlaceholder: '뜻/로마자',
@@ -822,6 +842,16 @@ md文件内容如下（或已上传）：
       mobileTipEn: '※ In English mode, please use an English keyboard.',
       dictationLabel: 'Dictation Mode',
       correctNext: 'Correct! Press Enter for next',
+      correctCopyNext: 'Correct! (copied, so mastery unchanged) Press Enter for next',
+      listenLabel: 'Listening mode (spell what you hear)',
+      recallSrsHint: "Mastery only goes up with one of these on. Copying a word you can see isn't remembering it.",
+      listenHint: '🔊 Spell what you hear · tap 🔊 to replay',
+      speakTitle: 'Play pronunciation', jumpToAddWord: '+ Add word',
+      noVoice: "This device/browser has no {{lang}} voice, so pronunciation can't be played.",
+      langNameKo: 'Korean', langNameEn: 'English',
+      reviewCtaTitle: '{{count}} word(s) to review today', reviewCtaMeta: 'Overdue {{overdue}} · Today {{today}} · runs in dictation mode',
+      reviewCtaStart: 'Start review', reviewCtaNone: '✓ Nothing to review today',
+      reviewCtaActive: '🔁 {{label}} · {{count}} left', reviewCtaExit: 'Exit', dueLabel: 'Review',
       drawerTabWords: 'Words', drawerTabNotebooks: 'Notebooks', drawerTabStats: 'Stats',
       favOnlyLabel: '★ Favorites only', notesOnlyLabel: '📝 Notes only', wrongOnlyLabel: '❌ Wrong only',
       wordSearchPlaceholder: 'Search word, meaning, notes...', newWordPlaceholder: 'Word (한국어/english)', newMeaningPlaceholder: 'Meaning / romanization',
@@ -978,7 +1008,12 @@ md文件内容如下（或已上传）：
   function currentNotebookAllWords(){ return notebookWords[mode].get(currentNotebookId()) || []; }
   function currentSelectedDates(){ return selectedDatesByMode[mode]; }
 
-  let mode='ko', wordIndex=0, dictation=false, stats={correct:0,skipped:0};
+  // 딕테이션/듣기 모드는 "기억해서 쓰는" 연습이라 숙련도(SRS)를 올릴 수 있는 유일한 모드다.
+  // 복습을 시작하면 자동으로 딕테이션이 켜지므로, 새로고침해도 유지되게 localStorage에 둔다.
+  const DICTATION_KEY='TRAINER_DICTATION', LISTEN_KEY='TRAINER_LISTEN';
+  let mode='ko', wordIndex=0, dictation=localStorage.getItem(DICTATION_KEY)==='1', stats={correct:0,skipped:0};
+  let listenMode = localStorage.getItem(LISTEN_KEY)==='1';
+  function recallMode(){ return dictation || listenMode; }
   let koEngine = makeKoreanEngine('');
   let enEngine = makeEnglishEngine(null);
 
@@ -998,10 +1033,11 @@ md文件内容如下（或已上传）：
     if(category==='overdue') return !!w.dueAt && w.dueAt<today;
     if(category==='dueToday') return w.dueAt===today;
     if(category==='upcoming') return !!w.dueAt && w.dueAt>today;
+    if(category==='due') return !!w.dueAt && w.dueAt<=today;
     return true;
   }
   function reviewCategoryLabelKey(category){
-    return { overdue:'overdueLabel', dueToday:'dueTodayLabel', upcoming:'upcomingLabel', fresh:'freshLabel' }[category];
+    return { overdue:'overdueLabel', dueToday:'dueTodayLabel', upcoming:'upcomingLabel', fresh:'freshLabel', due:'dueLabel' }[category];
   }
 
   function addDays(dateStr, days){
@@ -1013,6 +1049,10 @@ md文件内容如下（或已上传）：
   function applySrsResult(word, hadError){
     if(!word) return;
     const box = word.box||0;
+    // 글자 모양이 보이는 상태(딕테이션/듣기 모드가 둘 다 꺼짐)에서 맞힌 건 베껴 쓴 것일 뿐이라
+    // 숙련도도, 다음 복습일도 건드리지 않는다. 예전엔 이것도 +1이 돼서 숙련도가 부풀고
+    // 복습 간격이 실제 기억보다 길어졌다. 틀린 경우는 모드와 상관없이 기존대로 반영한다.
+    if(!hadError && !recallMode()) return;
     if(hadError){
       word.wrongCount = (word.wrongCount||0)+1;
       word.box = Math.max(box-1,0);
@@ -1318,7 +1358,7 @@ md文件内容如下（或已上传）：
     currentAttemptHadError=false;
     if(listCount===0){
       if(mode==='ko') koEngine=makeKoreanEngine(''); else enEngine=makeEnglishEngine(null);
-      render(); renderActiveDrawerView(); return;
+      render(); renderActiveDrawerView(); updateReviewCta(); return;
     }
     if(wordIndex>=listCount) wordIndex=0;
     if(wordIndex<0) wordIndex=listCount-1;
@@ -1332,6 +1372,8 @@ md文件内容如下（或已上传）：
     }
     updateMobileHints();
     render(); renderActiveDrawerView(); updateFavoriteBtn(); updateNotesBtn();
+    updateReviewCta();
+    if(listenMode) speakCurrentWord(false);
   }
 
   function updateMobileHints(){
@@ -1361,14 +1403,17 @@ md文件内容如下（或已上传）：
   // (favorites/notes/wrong/search) — scoped to the current notebook, narrowed further
   // by the date-filter selection. Every item is the exact same object reference stored
   // in wordsById, so mutating item.favorite/item.notes here is visible everywhere.
-  function currentWordList(){
+  function dateFilteredWordList(){
     const all = currentNotebookAllWords();
     const sel = currentSelectedDates();
-    const dateFiltered = sel ? all.filter(w=>{
+    return sel ? all.filter(w=>{
       const dates = wordActiveDates(mode, w);
       for(const d of sel) if(dates.has(d)) return true;
       return false;
     }) : all;
+  }
+  function currentWordList(){
+    const dateFiltered = dateFilteredWordList();
     const cat = currentReviewCategory();
     return cat ? dateFiltered.filter(w=>matchesReviewCategory(w,cat)) : dateFiltered;
   }
@@ -1645,7 +1690,7 @@ md文件内容如下（或已上传）：
 
   function computeNextKeyCode(){
     if(currentWordCount()===0) return null;
-    if(dictation) return null;
+    if(recallMode()) return null;
     if(mode==='ko'){
       const target=koEngine.targets[koEngine.activeIndex];
       const s=koEngine.typed[koEngine.activeIndex];
@@ -1691,6 +1736,11 @@ md文件内容如下（或已上传）：
     });
   }
 
+  // 듣기 모드에서는 뜻을 보여주면 소리를 안 듣고도 쓸 수 있으니 맞힐 때까지 가려 둔다.
+  function setPromptText(text, solved){
+    romanizationEl.textContent = (listenMode && !solved) ? t('listenHint') : text;
+  }
+
   function render(){
     const total=currentWordCount();
     pageCounter.textContent = total>0 ? `${wordIndex+1} / ${total}` : '0 / 0';
@@ -1706,12 +1756,11 @@ md文件内容如下（或已上传）：
 
     if(mode==='ko'){
       koRow.style.display='flex'; enRow.style.display='none';
-      romanizationEl.textContent = currentWordObj()?currentWordObj().roman:'';
       koRow.innerHTML='';
       let allComplete=koEngine.activeIndex===koEngine.targets.length-1;
       let allCorrect=true;
       for(let i=0;i<koEngine.targets.length;i++){
-        const r=renderSyllable(i,koEngine,dictation);
+        const r=renderSyllable(i,koEngine,recallMode());
         if(r.mode!=='blue') allCorrect=false;
         if(r.mode==='red') currentAttemptHadError=true;
         if(i>koEngine.activeIndex) allComplete=false;
@@ -1746,13 +1795,13 @@ md文件内容如下（或已上传）：
       const lastTyped=koEngine.typed[koEngine.activeIndex];
       const lastFilled = lastTarget ? (lastTarget.jong ? (lastTyped.cho&&lastTyped.jung&&lastTyped.jong) : (lastTyped.cho&&lastTyped.jung)) : false;
       const wordDone = allComplete && !!lastFilled;
-      statusBanner.textContent = wordDone&&allCorrect ? t('correctNext') : '';
+      setPromptText(currentWordObj()?currentWordObj().roman:'', wordDone&&allCorrect);
+      statusBanner.textContent = wordDone&&allCorrect ? t(recallMode()?'correctNext':'correctCopyNext') : '';
       statusBanner.style.color = wordDone&&allCorrect ? COL.green : 'inherit';
     } else {
       koRow.style.display='none'; enRow.style.display='flex';
-      romanizationEl.textContent = currentWordObj()?currentWordObj().meaning:'';
       enRow.innerHTML='';
-      const r=renderEnglish(enEngine,dictation);
+      const r=renderEnglish(enEngine,recallMode());
       if(r.cells.some(c=>c.mode==='red')) currentAttemptHadError=true;
       if(!r.started){
         const word=enEngine.word||'';
@@ -1782,7 +1831,8 @@ md文件内容如下（或已上传）：
           enRow.appendChild(block);
         }
       }
-      statusBanner.textContent = r.complete ? t('correctNext') : '';
+      setPromptText(currentWordObj()?currentWordObj().meaning:'', r.complete);
+      statusBanner.textContent = r.complete ? t(recallMode()?'correctNext':'correctCopyNext') : '';
       statusBanner.style.color = r.complete ? COL.green : 'inherit';
     }
   }
@@ -2574,6 +2624,9 @@ md文件内容如下（或已上传）：
   // (currentWordList()가 reviewCategoryByMode를 반영해 자동으로 좁혀짐).
   function enterReviewCategory(category, count){
     if(count===0){ alert(t('reviewCategoryEmpty')); return; }
+    // 복습은 기억을 확인하는 단계라 글자를 가린다. 안 그러면 따라 쓰기가 되어 숙련도가
+    // 오르지 않고, 단어가 복습 목록에서 영영 빠지지 않는다(applySrsResult 참고).
+    if((category==='due'||category==='overdue'||category==='dueToday') && !recallMode()) setDictation(true);
     reviewCategoryByMode[mode] = category;
     wordIndex = 0;
     updateCurrentNotebookBar(); renderDateFilterRow();
@@ -2820,7 +2873,7 @@ md文件内容如下（或已上传）：
       for(let i=0;i<koEngine.targets.length;i++){ if(renderSyllable(i,koEngine).mode!=='blue') return false; }
       return true;
     }
-    return renderEnglish(enEngine,dictation).complete;
+    return renderEnglish(enEngine,recallMode()).complete;
   }
 
   // 복습 카테고리 필터가 걸려 있으면 방금 완전히 맞힌 단어가 그 카테고리에서
@@ -2937,7 +2990,108 @@ md文件内容如下（或已上传）：
   drawerTabWords.addEventListener('click', ()=>toggleDrawerView('words'));
   drawerTabStats.addEventListener('click', ()=>toggleDrawerView('stats'));
 
-  $('dictationToggle').addEventListener('change',(e)=>{ dictation=e.target.checked; render(); });
+  function setDictation(on){
+    dictation=on; $('dictationToggle').checked=on;
+    localStorage.setItem(DICTATION_KEY, on?'1':'0');
+    render(); updateReviewCta();
+  }
+  $('dictationToggle').checked = dictation;
+  $('listenToggle').checked = listenMode;
+  $('dictationToggle').addEventListener('change',(e)=>setDictation(e.target.checked));
+  $('listenToggle').addEventListener('change',(e)=>{
+    listenMode=e.target.checked;
+    localStorage.setItem(LISTEN_KEY, listenMode?'1':'0');
+    render(); updateReviewCta();
+    if(listenMode) speakCurrentWord(true);
+  });
+
+  // 발음은 브라우저 내장 음성 합성(Web Speech API)을 쓴다 — 서버/요금이 필요 없다.
+  // iOS는 Yuna, 크롬은 Google 한국의 음성이 기본으로 있다. 음성 목록은 비동기로 채워지므로
+  // 아직 비어 있으면 lang만 지정하고 브라우저에 맡긴다.
+  let noVoiceWarned=false;
+  function pickVoice(lang){
+    const voices = window.speechSynthesis.getVoices();
+    if(!voices.length) return undefined;
+    const prefix = lang.slice(0,2).toLowerCase();
+    const matches = voices.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(prefix));
+    if(!matches.length) return null;
+    return matches.find(v=>(v.lang||'').replace('_','-')===lang) || matches[0];
+  }
+  function speakCurrentWord(userInitiated){
+    const w=currentWordObj(); if(!w || !w.word) return;
+    const lang = mode==='ko' ? 'ko-KR' : 'en-US';
+    const warn=()=>{
+      // 듣기 모드의 자동 재생은 단어마다 불리니, 경고는 한 번만 띄운다.
+      if(userInitiated || !noVoiceWarned){ noVoiceWarned=true; alert(t('noVoice',{lang:t(mode==='ko'?'langNameKo':'langNameEn')})); }
+    };
+    if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance==='undefined'){ warn(); return; }
+    const voice = pickVoice(lang);
+    if(voice===null){ warn(); return; }
+    const u = new SpeechSynthesisUtterance(w.word);
+    u.lang = lang; if(voice) u.voice = voice;
+    u.rate = mode==='ko' ? 0.9 : 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+  if('speechSynthesis' in window) window.speechSynthesis.getVoices();
+  $('speakBtn').addEventListener('click', ()=>speakCurrentWord(true));
+
+  $('jumpToAddWordBtn').addEventListener('click', ()=>{
+    const input=$('newWord');
+    // 포커스를 먼저 줘야 iOS에서 키보드가 뜬다(제스처 안에서만 허용). 스크롤은 그 다음에.
+    input.focus({preventScroll:true});
+    input.scrollIntoView({block:'center', behavior:'smooth'});
+  });
+
+  function updateReviewCta(){
+    const el=$('reviewCta'); if(!el) return;
+    const base = dateFilteredWordList();
+    if(base.length===0){ el.style.display='none'; return; }
+    el.style.display='block';
+    el.innerHTML='';
+    const box=document.createElement('div');
+    box.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px 14px 20px;border-radius:20px;box-sizing:border-box;';
+    const text=document.createElement('div'); text.style.cssText='min-width:0;flex:1 1 200px;';
+    const title=document.createElement('div');
+    title.style.cssText="font-family:'Unbounded',sans-serif;font-weight:700;font-size:14px;";
+    const meta=document.createElement('div');
+    meta.style.cssText='font-size:11.5px;margin-top:4px;opacity:.7;';
+    text.appendChild(title); text.appendChild(meta); box.appendChild(text);
+    const btn=document.createElement('button'); btn.type='button';
+    btn.style.cssText='all:unset;cursor:pointer;flex:none;padding:11px 20px;border-radius:100px;font-size:12.5px;font-weight:700;letter-spacing:.02em;box-sizing:border-box;';
+
+    const cat = currentReviewCategory();
+    if(cat){
+      box.style.border='1.5px solid var(--accent)';
+      title.textContent = t('reviewCtaActive',{label:t(reviewCategoryLabelKey(cat)), count:currentWordCount()});
+      meta.remove();
+      btn.textContent=t('reviewCtaExit');
+      btn.style.border='1px solid rgba(var(--ink-rgb),.3)'; btn.style.color='rgb(var(--ink-rgb))';
+      btn.addEventListener('click', ()=>{ reviewCategoryByMode[mode]=null; renderDateFilterRow(); wordIndex=0; loadWord(); });
+      box.appendChild(btn);
+    } else {
+      const today=todayStr();
+      let overdue=0, dueToday=0;
+      base.forEach(w=>{ if(w.dueAt){ if(w.dueAt<today) overdue++; else if(w.dueAt===today) dueToday++; } });
+      const due = overdue+dueToday;
+      if(due===0){
+        box.style.border='1px solid rgba(var(--ink-rgb),.14)';
+        box.style.padding='12px 20px';
+        title.style.cssText='font-size:12px;font-weight:600;color:rgba(var(--ink-rgb),.55);';
+        title.textContent=t('reviewCtaNone');
+        meta.remove();
+      } else {
+        box.style.background='var(--accent)'; box.style.color='var(--accent-ink)';
+        title.textContent=t('reviewCtaTitle',{count:due});
+        meta.textContent=t('reviewCtaMeta',{overdue, today:dueToday});
+        btn.textContent=t('reviewCtaStart');
+        btn.style.background='var(--accent-ink)'; btn.style.color='var(--accent)';
+        btn.addEventListener('click', ()=>{ enterReviewCategory('due', due); updateReviewCta(); });
+        box.appendChild(btn);
+      }
+    }
+    el.appendChild(box);
+  }
 
   favoriteBtn.addEventListener('click', ()=>{
     if(currentWordCount()===0) return;
@@ -3596,6 +3750,7 @@ md文件内容如下（或已上传）：
     updateFavoriteBtn();
     updateNotesBtn();
     updateWordOrderButtons();
+    updateReviewCta();
   }
 
   document.querySelectorAll('.ui-lang-btn').forEach(btn=>{
