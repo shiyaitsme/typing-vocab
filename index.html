@@ -34,7 +34,7 @@
   .filter-seg-chk:checked + .filter-seg{background:rgb(var(--ink-rgb));color:var(--bg) !important;}
   .word-order-btn.active{background:rgba(var(--accent-rgb),.12) !important;color:var(--accent) !important;border-color:var(--accent) !important;font-weight:700;}
   #newNotebookBtn:hover{border-color:rgba(var(--ink-rgb),.5);color:rgb(var(--ink-rgb));}
-  .wb-card-edit:hover{background:rgba(10,10,10,.2) !important;}
+  .wb-card-edit:hover{background:rgba(10,10,10,.75) !important;}
   .wb-card-open:hover{background:#000 !important;}
   .wb-card{position:relative;box-sizing:border-box;border-radius:30px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:16px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .34s cubic-bezier(.4,0,.2,1),margin-top .34s cubic-bezier(.4,0,.2,1),box-shadow .34s ease,filter .25s ease;transform-origin:center center;z-index:1;}
   .wb-card--peak{box-shadow:0 26px 50px rgba(0,0,0,.45) !important;filter:brightness(1.05);}
@@ -2186,7 +2186,30 @@ md文件内容如下（或已上传）：
     }
     list.forEach(nb=>notebooksGrid.appendChild(createNotebookCardDOM(nb)));
     updateNotebookStack();
-    if(!HAS_HOVER) updateStackFromScrollCenter();
+    if(!HAS_HOVER){
+      // 터치 기기에서는 "스크롤 영역 세로 중앙에 온 카드"만 튀어나오고(z-index가 올라가)
+      // 연필 버튼이 보인다. 그런데 리스트 끝에 여백이 없으면 끝까지 내려도 마지막 한두
+      // 장은 중앙까지 올라오지 못해 영영 앞 카드에 덮인 채로 남았다 — 편집/삭제도
+      // 불가능했다. 그래서 맨 끝에 빈 공간을 둬서 마지막 카드도 중앙까지 오게 한다.
+      const spacer=document.createElement('div');
+      spacer.id='notebookStackSpacer';
+      spacer.style.cssText='flex-shrink:0;pointer-events:none;';
+      notebooksGrid.appendChild(spacer);
+      sizeNotebookStackSpacer();
+      updateStackFromScrollCenter();
+    }
+  }
+  // 스페이서 높이는 스크롤 영역 높이에 따라 달라지므로(서랍이 열리기 전엔 0) 렌더 직후와
+  // 화면 크기가 바뀔 때마다 다시 잰다. 마지막 카드가 튀어나오면서 생기는 여백(gapBoost
+  // 60px)까지 감안해 넉넉히 잡는다.
+  function sizeNotebookStackSpacer(){
+    const spacer = $('notebookStackSpacer');
+    if(!spacer) return;
+    const cards = notebooksGrid.querySelectorAll('.wb-card');
+    const last = cards[cards.length-1];
+    if(!last || !wdScroll.clientHeight){ spacer.style.height='0px'; return; }
+    const padBottom = parseFloat(getComputedStyle(wdScroll).paddingBottom) || 0;
+    spacer.style.height = Math.max(0, Math.round(wdScroll.clientHeight/2 - last.offsetHeight/2 - padBottom + 60)) + 'px';
   }
 
   // 단어본 카드가 겹쳐 쌓인 스택 위에서 하나를 hover하면, 그 카드만 커지는 게
@@ -2245,6 +2268,7 @@ md文件内容如下（或已上传）：
     });
   } else {
     let stackScrollTicking = false;
+    window.addEventListener('resize', ()=>{ if(drawerView==='notebooks'){ sizeNotebookStackSpacer(); updateStackFromScrollCenter(); } });
     wdScroll.addEventListener('scroll', ()=>{
       if(stackScrollTicking) return;
       stackScrollTicking = true;
@@ -2277,7 +2301,7 @@ md文件内容如下（或已上传）：
     }
     const editBtn=document.createElement('button');
     editBtn.type='button'; editBtn.dataset.role='edit'; editBtn.className='wb-card-edit'; editBtn.textContent='✎';
-    editBtn.style.cssText='all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border-radius:100px;background:rgba(10,10,10,.1);color:rgba(10,10,10,.75);font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+    editBtn.style.cssText='all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border-radius:100px;background:rgba(10,10,10,.55);color:#f2ede2;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;flex-shrink:0;';
     editBtn.addEventListener('click',(e)=>{ e.stopPropagation(); openNotebookModal(nb); });
     rightRow.appendChild(editBtn);
     topRow.appendChild(rightRow);
